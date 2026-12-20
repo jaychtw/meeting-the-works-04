@@ -3,19 +3,23 @@
 *Five doors. Then the open sky.*  
 *Knock in a rhythm you will remember.*
 
-Two first-person interpretations of eight works by Edgar Allan Poe, playable in English and Traditional Chinese. A Jolly Chubby Studio review edition.
+[Play at Jolly Chubby Studio](https://jollychubbystudio.com/meeting-the-works-04/) · [The Tower of Remembrance](https://jollychubbystudio.com/meeting-the-works-04/#tower) · [The House That Listens](https://jollychubbystudio.com/meeting-the-works-04/#house) · [Download the offline edition](https://github.com/jaychtw/meeting-the-works-04/raw/refs/heads/main/Meeting-the-Works-IV.html)
 
-![The raven above the tower and a visitor outside the house](assets/folio.webp)
+Two first-person interpretations of eight works by Edgar Allan Poe, playable in English and Traditional Chinese.
+
+**走進名作之中 IV · 愛倫・坡**　登上石塔，推開五扇門，在雨中遇見烏鴉。也可以叩響老宅的大門，讓它記住你的節奏，把這一夜寫成一首詩。
+
+![A raven in the moonlight above a house beside the water](press/meeting-the-works-iv.png)
 
 ## Open the book
 
-For a file you can take with you, run the following command with Node.js in the repository root.
+Download the standalone edition above or rebuild both editions with Node.js in the repository root.
 
 ```sh
 node tools/pack.cjs
 ```
 
-Open `Meeting-the-Works-IV.html` directly in a modern WebGL browser. The one-file edition includes the engine, illustrations, three-dimensional props, text, score and credits. It works without a connection. To develop against the individual files, serve this directory with a static HTTP server and open `index.html`. The optional anchors `#tower` and `#house` go straight into either story.
+Open `Meeting-the-Works-IV.html` directly in a modern WebGL browser. The one-file edition includes the engine, illustrations, three-dimensional props, text, score and credits. It works without a connection. To develop against the individual files, serve this directory with a static HTTP server and open `lobby.html`. The optional anchors `#tower` and `#house` go straight into either story.
 
 ## I · The Tower of Remembrance
 
@@ -60,4 +64,4 @@ The runtime uses local Three.js r128, custom WebGL shaders, Web Audio and Canvas
 - [Editable Blender collection](models/Midnight.blend) and [generator](tools/workshop.py). The generator rebuilds both the blend and the runtime mesh archive. Back up handmade changes before running it.
 - [Web entry point](index.html), [runtime](src) and [offline packer](tools/pack.cjs)
 
-This branch is for playtesting. Publication is a separate step.
+The hosted edition uses the same game as the standalone file and adds [sharing metadata](press/share.html). The catalog art in [press](press) was created with OpenAI image generation.
