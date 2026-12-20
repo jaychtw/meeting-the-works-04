@@ -51,8 +51,8 @@ function dispose(){
  scene=null;world=null;todo.length=sprites.length=hits.length=0;aim=null;hero=null
 }
 function setStage(bg=night,fog=.052){
- dispose();scene=new B.Scene();scene.background=new B.Color(bg);scene.fog=new B.FogExp2(bg,fog);world=group(scene);
- skyLight=new B.HemisphereLight(0xd6e2ff,0xad7e80,.61);scene.add(skyLight);
+ dispose();atmosphere.value=0;scene=new B.Scene();scene.background=new B.Color(bg);scene.fog=new B.FogExp2(bg,fog);world=group(scene);
+ skyLight=new B.HemisphereLight(0xbad4ff,0x676180,.48);scene.add(skyLight);
  fire=new B.PointLight(0xffb258,1.67,6.5,1.4);glint=new B.PointLight(0x9dcaff,1.35,8,1.24);fill=new B.PointLight(0xffb465,1.38,6,1.2);scene.add(fire,glint,fill);
  fire.position.set(-1,2,2);glint.position.set(2,3,0);fill.position.set(0,1.4,3.7);
 }
@@ -60,7 +60,7 @@ function mat(c){
  if(c?.isMaterial)return c;
  if(!matLib[c]){
  let t=tex[c];let m=new B.MeshPhongMaterial({color:t?0xffffff:c,shininess:t?9:32,specular:t?0x171721:0x303035,map:t||null});
- if(t){m.bumpMap=t;m.bumpScale=.029}matLib[c]=m;preserve.add(m)
+ if(t){m.bumpMap=t;m.bumpScale=.011}patina(m);matLib[c]=m;preserve.add(m)
  }return matLib[c]
 }
 function lit(c,add=false,opacity=1){return new B.MeshBasicMaterial({color:c,side:B.DoubleSide,transparent:opacity<1||add,opacity,depthWrite:!add,blending:add?B.AdditiveBlending:B.NormalBlending})}
@@ -77,7 +77,7 @@ function painting(p,id,x,y,z,a,b,col=0xffffff){
 }
 function model(p,key,x,y,z,a=1,tint=0xffffff){
  let k='model'+tint,material=matLib[k];
- if(!material){material=matLib[k]=new B.MeshPhongMaterial({vertexColors:true,color:tint,side:B.DoubleSide,shininess:19,specular:0x1e1b1f});preserve.add(material)}
+ if(!material){material=matLib[k]=new B.MeshPhongMaterial({vertexColors:true,color:tint,side:B.DoubleSide,shininess:19,specular:0x14151c});patina(material);preserve.add(material)}
  return mesh(p,parts[key],material,x,y,z,a)
 }
 function halo(p,x,y,z,size,color=0xffad47,alpha=.6){
@@ -113,7 +113,7 @@ function fit(width,height,dist,cap=94){return Math.min(cap,360/pi*Math.atan(Math
 function at(obj,x,y,z){return obj.localToWorld(new B.Vector3(x,y,z))}
 function bird(p,x,y,z,k=1){
  let a=group(p,x,y,z,k);model(a,'bird',0,0,0);let beak=model(a,'beak',.146,.569,0);
- todo.push(()=>{let q=reduce()?0:sin(time*1.4)*.026;beak.rotation.y=-.26-.77*ease(age(),1,1.1)+q;beak.rotation.x=(.26+q)*sin(time*.84);beak.rotation.z=.18+q+Math.max(0,1-(time-s.cawAt||6)*1.6)*.4});
+ todo.push(()=>{let q=reduce()?0:sin(time*1.4)*.026;beak.rotation.y=-.11-.42*ease(age(),1,1.1)+q;beak.rotation.x=(.26+q)*sin(time*.84);beak.rotation.z=.18+q+Math.max(0,1-(time-s.cawAt||6)*1.6)*.4});
  return a
 }
 function hinged(p,style,lamps=true){

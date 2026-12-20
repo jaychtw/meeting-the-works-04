@@ -70,7 +70,7 @@ function ambience(){
  if(m==='hall'||m==='room'){
   beat('nextEcho',6.5+sin(time)*2,()=>{let events=H.events.filter(e=>['step','brick','click','wood','key','book'].includes(e.k)).slice(-4);
    if(events.length<2)return;
-   let pan=sin(time)>0?.87:-.87;events.forEach((e,j)=>fx(e.k,.35,pan,0,j*.326));caption(pan>0?'On your right … an echo|右邊……有回聲':'To your left … an echo|左邊……有回聲',2)})
+   let pan=sin(time)>0?.87:-.87,delay=0;events.forEach((e,j)=>{if(j)delay+=clamp(e.t-events[j-1].t,.13,.84);fx(e.k,.32,pan,0,delay)});caption(pan>0?'On your right … an echo|右邊……有回聲':'To your left … an echo|左邊……有回聲',2)})
  }
  if(['endhouse','visitor','author','water'].includes(m))return;
  if(m==='climb'&&s.step<stopAt(s.floor)-5)return;

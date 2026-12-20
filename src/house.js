@@ -26,7 +26,7 @@ function hauntedDoor(visitor=false){
  }
  box(q,'stone',0,4,-.15,3.54,1.34,.44)
  if(visitor){
- painting(porch,5,0,2,-6,10,6);
+ painting(porch,5,0,2,-6,17,16);
  model(porch,'cloak',0,0,-1.59,1.34);
  model(porch,'lamp',.53,.745,-1.21,1.19);light(porch,.53,.717,-1.21,1.08,false);
  glint.position.set(0,2.3,-1);glint.intensity=1.72;fill.position.set(.54,1.08,-.94);fire.intensity=.44;
@@ -46,14 +46,14 @@ function beginHouse(resume=false){
 }
 function knock(){
  if(s.mode!=='knock'||H.knocks.length>=24)return false
- if(!H.knocks.length)s.origin=performance.now();
- let t=(performance.now()-s.origin)/1000;
+ let now=performance.now();if(!H.knocks.length)s.origin=now;
+ let t=(now-s.origin)/1000;
  if(t>45){say('Enter, or try a new rhythm.|請進，或重新敲門。');return false}
  H.knocks.push(+t.toFixed(3));s.rap=time;fx('knock',1);drawUI();return true
 }
 function knockIn(){if(!H.knocks.length)return knock();save('house',H);phase('knockIn');fx('door');record('door')}
 function hall(i=H.door){
- H.door=i;H.angle=i*pi/3;save('house',H);
+ H.door=i;H.angle=i*pi/3;save('house',H);s.after=s.finished=s.skip=false;
  s.room=-1;s.hallYaw=H.angle;s.x=s.z=0;s.goal=null;s.frozen=false;s.nextEcho=time+4;s.pulseGap=.9;s.heart=.57;
  setStage(0x100f1b,.063);phase('hall');s.sides=[];
  let p=group(world);cyl(p,0x251c2a,0,-.134,0,6,.25,6,48);
@@ -93,8 +93,8 @@ function chooseRoom(){
  s.fromYaw=s.hallYaw;s.fromX=s.x;s.fromZ=s.z;phase('enter');fx('door');record('door')
 }
 function buildRoom(i){
- setStage(0x0b0d1b,.04);s.room=i;s.x=0;s.z=0;s.goal=null;s.busy=0;s.frozen=false;s.lastNote=undefined;s.nextEcho=time+5;s.event=0;s.death=false;s.pan=0;
- phase('room');let id=[6,0,2,7,8+H.register,3][i];
+ setStage(0x0b0d1b,.04);s.room=i;s.x=0;s.z=0;s.goal=null;s.busy=0;s.frozen=false;s.lastNote=undefined;s.nextEcho=time+5;s.reply=0;s.back=false;s.event=0;s.death=false;s.pan=0;
+ phase(i===5&&!reduce()?'passage':'room');let id=[6,0,2,7,8+H.register,3][i];
  let q=world,arch=group(q);s.plate=painting(q,id,0,2.31,-3.5,8.94,6.57);
  for(let j of [-1,1]){
  let col=i===3?'stone':'cloth';
@@ -105,7 +105,22 @@ function buildRoom(i){
  box(arch,'oak',j*4.09,.471,z*2-2.45,.23,.96,2)
  }
  }
- box(arch,'cloth',0,2.46,4.53,8.6,5,.16);box(arch,'oak',0,5.2,.5,9,.18,9);
+ if(i===5){
+ // The sixth door opens above the mirror chamber. Each step takes a little of the light.
+ for(let j of [-1,1]){
+  box(arch,'cloth',j*2.64,2.46,4.53,2.96,5,.16);
+  box(arch,'stone',j*1.31,2.28,6.66,.22,5.96,4.35);
+  for(let n=0;n<3;n++){let z=4.78+n*1.56;model(arch,'pillar',j*1.158,n*.66,z,1.4,0x897782);light(q,j*.97,1.24+n*.56,z,.72)}
+ }
+ box(arch,'oak',0,5.105,6.63,3,.18,4.4);
+ for(let n=0;n<10;n++){
+  let z=4.695+n*.43,y=(n+1)*.173;
+  box(arch,'slab',0,y-.121,z,2.5,.24,.43);
+  box(arch,0x531320,0,y+.006,z,1.27,.012,.43);
+  box(arch,brass,0,y+.015,z-.185,1.39,.021,.028)
+ }
+}else box(arch,'cloth',0,2.46,4.53,8.6,5,.16);
+ box(arch,'oak',0,5.2,.5,9,.18,9);
  for(let j=-2;j<2;j++)for(let k=-2;k<2;k++)box(arch,i===3?'slab':'oak',j*2.07+1.035,-.075,k*2+.48+1,2.07,.15,2)
  if(i!==1&&i!==3){box(arch,0x631e2e,0,.004,.5,2.65,.014,7.96);
  for(let x of [-1,1])for(let d of [1.18,1.232])box(arch,gold,d*x,.016,.5,.018,.008,7.95)}
@@ -131,7 +146,7 @@ function buildRoom(i){
  if(i===1){
  s.crate=group(q,-.38,0,.25);let c=s.crate;
  box(c,'oak',0,.47,0,1.07,.898,.79);for(let j of [-1,1])box(c,brass,j*.378,.468,0,.052,.941,.811);
- box(c,gold,0,.581,.409,.105,.13,.018);contact(c,0,0,0,3.24,2.73);
+ box(c,gold,0,.581,.409,.105,.13,.018);box(c,0x1e161e,0,.61,.424,.033,.056,.015);for(let y of [.12,.71,.897])box(c,brass,0,y,.405,1.078,.034,.026);contact(c,0,0,0,3.24,2.73);
  box(q,night,0,.015,.31,1.18,.025,.591);elegantEye(q,0,.055,.31);
  let lp=s.lamp=group(q,.94,.022,.67,1.67);model(lp,'lamp',0,0,0);light(lp,0,-.044,0,.93,false);
  pick(lp,lantern);pick(c,moveBox);s.gaze=0;s.heart=.65;s.pulseGap=.784
@@ -146,10 +161,17 @@ function buildRoom(i){
  }
  if(i===3){
  let c=s.feline=group(q);model(c,'cat',0,0,0,1.34);contact(c,0,0,0,1.47,1.92);
- s.tail=group(c,0,.195,-.23);mesh(s.tail,new B.TubeGeometry(new B.CatmullRomCurve3([[0,0,0],[.28,.18,0],[.387,.72,0],[.243,.76,.02]].map(p=>new B.Vector3(...p))),14,.028,7,false),0x131321)
+ s.prints=group(q);
+ for(let j=0;j<7;j++){
+  let foot=group(s.prints,.131*sin(j*3.52),.008,-.22+j*.28,.76);foot.rotation.y=.18*cos(j*3.51);
+  ball(foot,0x0b080c,0,0,0,.069,.005,.067);
+  for(let k=-1.5;k<=1.5;k++)ball(foot,0x0b080c,k*.046,0,.108-.017*k*k,.019,.005,.028)
+ }
+ bake(s.prints);s.tail=group(c,0,.195,-.23);mesh(s.tail,new B.TubeGeometry(new B.CatmullRomCurve3([[0,0,0],[.28,.18,0],[.387,.72,0],[.243,.76,.02]].map(p=>new B.Vector3(...p))),14,.028,7,false),0x131321)
  s.blocks=[];
  for(let r=0;r<9;r++)for(let j=-3;j<=3;j++){
- let m=box(q,r%2?'stone':0x98543d,j*.461,.132+r*.25,-.44,.45,.239,.34);if(Math.abs(j)<1&&r<6)s.blocks.push(m)
+ let brickFace=mat('slab').clone();brickFace.color.setHex([0x9e5c40,0xdc7a54,0xba684d,0xce8f65][(r+j+4)%4]);patina(brickFace);
+ let m=box(q,brickFace,j*.461,.132+r*.25,-.44,.453,.245,.34);if(Math.abs(j)<1&&r<6)s.blocks.push(m)
  }
  for(let j of [-1,1]){cyl(q,'oak',j*1.914,.402,-.29,.32,.804,.34);for(let k of [.15,.65])cyl(q,brass,j*1.914,k,-.29,.355,.067)}
  pick(c,()=>{fx('cat');s.startle=time;say('It turns away from the wall.|牠背過身去。')});
@@ -161,7 +183,7 @@ function buildRoom(i){
  cyl(q1,brass,0,1.89,0,.029,3.76);let b=group(q1,0,0,0);
  let M=[0xcde3ff,0xecad39,0xc8835d,0x697082][j];
  let bell=model(b,'bell',0,-.51*k,0,k);bell.material=new B.MeshPhongMaterial({color:M,side:B.DoubleSide,specular:0xeee0b4,shininess:31});
- s.chimes.push(b);pick(b,()=>ringNote(j));
+ patina(bell.material);s.chimes.push(b);pick(b,()=>ringNote(j));
  cyl(q,brass,q1.position.x,.543,.37,.094,1.08,.131);
  pick(ball(q,M,q1.position.x,1.061,.37,.126),()=>ringNote(j));
  }
@@ -179,28 +201,28 @@ function buildRoom(i){
  let glass=mesh(mirror,new B.CircleGeometry(.91,88),lit(0x899bb7),0,0,-.024,1,1.28,1);glass.material.map=tex[3];
  let plate=mesh(mirror,new B.CircleGeometry(.91,88),lit(0xffefcd),0,0,-.004,1,1.28,1);plate.material.map=tex.silver;plate.material.transparent=true;plate.material.opacity=0;s.face=plate;
  let cloth=s.sheet=group(mirror,0,1.5,.16);
- for(let j=-9;j<10;j++)box(cloth,'cloth',j*.112,-1.49,.033*cos(3*j),.126,2.99,.067,.322*sin(2*j))
- pick(mirror,unveil)
+ velvet(cloth)
+ pick(mirror,unveil);if(s.mode==='passage')caption('Footsteps going down|腳步聲一路往下',3)
  }
  drawUI()
 }
 function releaseBird(){
- if(H.window)return;H.window=true;s.bird.visible=true;s.flew=time;s.cawAt=time;fx('book');record('book');caption('A rush of wings|振翅聲');drawUI()
+ if(H.window)return;H.window=true;s.bird.visible=true;save('house',H);s.flew=time;s.cawAt=time;fx('book');record('book');caption('A rush of wings|振翅聲');drawUI()
 }
 function ask(i){
- closePaper();H.asks++;H.questions.push(i);s.bookAt=time;s.cawAt=time;fx('book');record('book');s.reply=time+.87;mark(0);drawUI()
+ closePaper();H.asks++;H.questions.push(i);if(H.questions.length>64)H.questions.shift();s.bookAt=time;s.cawAt=time;fx('book');record('book');s.reply=time+.87;mark(0);drawUI()
 }
 function moveBox(){
  if(H.phase===0){H.phase=1;fx('wood');record('wood');s.moved=time;caption('A beat below the chest|木箱下方傳來心跳');drawUI()}
  else if(H.phase===1){H.phase=2;s.gazeAt=time;record('pulse');say('The sound follows me.|聲音跟著我。');drawUI()}
- else if(H.phase===2)lookDown()
+ else if(H.phase===2)lookDown();save('house',H)
 }
 function lantern(){H.lantern=!H.lantern;record('click');fx('click');save('house',H);drawUI()}
 function lookDown(){
  if(H.phase!==2)return;H.phase=3;s.down=time;record('pulse');fx('pulse',1);say('There is nothing in my hands.|我的手裡空無一物。',3);mark(1);drawUI()
 }
 function strike(){
- if(s.frozen||H.color>=6)return false;
+ if(s.mode!=='room'||s.frozen||H.color>=6)return false;
  s.frozen=true;s.chime=time;fx('bell',.96,0,3);record('key');caption('The dance stops.|舞步停了。',1.55);drawUI()
 }
 function brick(k){
@@ -222,7 +244,7 @@ function visitor(){
  phase('visitor');hauntedDoor(true);s.finalOpen=false;caption('Someone at the door.|門外有人。')
 }
 function hallTick(){
- let m=s.mode,a=age();
+ let m=s.mode,a=age();atmosphere.value=m==='visitor'?.79:.11;
  if(m==='knock'||m==='knockIn'||m==='visitor'){
  let ending=m==='visitor';
  let t=ending?s.finalOpen?ease(time-s.openAt,0,1.54):0:m==='knockIn'?ease(a,0,1.38):0;
@@ -230,6 +252,7 @@ function hallTick(){
  view(0,1.553,mix(3.53,ending?1.74:.42,t),0,0,fit(3.86,5.21,3.53,98)-t*(ending?3:0),.36)
  if(m==='knockIn'&&a>1.43)hall(0)
  if(ending&&!s.finalOpen){
+ if(a>=5&&!s.skip&&s.echoIndex<H.knocks.length){s.skip=true;drawUI()}
  while(s.echoIndex<H.knocks.length&&a>1+H.knocks[s.echoIndex]){
  fx('knock',.9);s.echoIndex++;caption('◆ '.repeat(s.echoIndex),1.26);if(s.echoIndex===H.knocks.length)drawUI()}
  }else if(ending&&s.finalOpen&&time-s.openAt>2.1&&!s.finished){s.finished=true;H.complete=true;save('house',H);drawUI();say('You have been haunting this house all along.|原來，徘徊在這棟屋裡的幽靈一直是你。',6,true)}
@@ -253,6 +276,14 @@ function hallTick(){
  view(mix(s.fromX,-4.54*sin(r),t),1.526,mix(s.fromZ,-4.54*cos(r),t),s.fromYaw+wrap(r-s.fromYaw)*ease(t,0,.69),.04*(1-t),68);
  if(t<.91)beat('stepAt',.41,()=>{record('step');fx('step',.42);H.steps++});
  if(t>=1)buildRoom(H.door);return
+ }
+ if(m==='passage'){
+ let d=ease(a,.02,3.64),z=mix(8.69,3.66,d),progress=clamp((z-4.48)/4.3),alt=1.73*progress;
+ let fov=fit(2.88,4.34,3.5,102);
+ view(0,1.54+alt+.019*sin(progress*pi*20),z,0,-.31*sin(pi*(.4+.6*d)),mix(73,fov,d),.26);
+ fill.position.set(.17,1.73+alt,z-.69);
+ if(d<.94)beat('stepAt',.38,()=>{fx('step',.46);record('step');H.steps++});
+ if(d>=1||reduce())phase('room');return
  }
  let i=s.room,t=reduce()?0:time;
  let d=(keys.has('ArrowUp')||keys.has('w')?1:0)-(keys.has('ArrowDown')||keys.has('s')?1:0);
@@ -291,6 +322,7 @@ function hallTick(){
  if(H.color===6){yaw=.09*sin(t*.69);x=.19*cos(t)}
  }
  if(i===3){
+ s.prints.visible=H.done[3]&&H.brick===0;
  pitch=-.179;s.blocks.forEach((o,j)=>{o.visible=j<H.brick;o.position.y=.132+.25*j+(j===H.brick-1?.271*(1-ease(time-(s.brickAt??-6),0,.34)):0)});
  s.feline.visible=H.brick<6&&!H.done[3];s.feline.position.set((1-ease(H.brick,2,3))*(1+.27*sin(t*1.64)),0,.42+.37*sin(t*.87));s.feline.rotation.y=.42*sin(t);
  s.tail.rotation.z=.25*sin(t*2.22);if(H.brick===6)beat('claws',5,()=>fx('book',.29,-.2))

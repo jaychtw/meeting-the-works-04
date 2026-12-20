@@ -15,14 +15,16 @@ const read=(k,f)=>{try{return JSON.parse(localStorage.getItem('mtw4.'+k))??f}cat
 let writable=true;
 const save=(k,v)=>{try{localStorage.setItem('mtw4.'+k,JSON.stringify(v))}catch{writable=false}};
 const pref=Object.assign({zh:false,sound:true,volume:.57,sub:true,voice:false,still:matchMedia('(prefers-reduced-motion: reduce)').matches},read('pref',{}));
+if(!Number.isFinite(pref.volume))pref.volume=.57;pref.volume=clamp(pref.volume);
 const T=v=>String(v??'').split('|')[pref.zh?1:0]??String(v??'').split('|')[0];
 const choose=(en,zh)=>pref.zh?zh:en;
 const blank=()=>({knocks:[],events:[],notes:[],done:[false,false,false,false,false],visits:[],asks:0,steps:0,brick:0,cleared:0,color:0,door:0,lantern:true,phase:0,register:0,window:false,focus:0,questions:[],angle:0});
 function checked(h){
  const v=blank();if(!h||!['knocks','events','notes','done','visits','questions'].every(k=>Array.isArray(h[k])))return v;
- if(h.done.length!==5||!['angle','color','door','phase','brick','asks','steps','register'].every(k=>Number.isFinite(h[k]))||
+ if(h.done.length!==5||!h.done.every(x=>typeof x==='boolean')||h.phase<0||h.phase>3||h.brick<0||h.brick>6||
+ !['color','door','phase','brick','asks','steps','register'].every(k=>Number.isSafeInteger(h[k])&&h[k]>=0)||!['angle','color','door','phase','brick','asks','steps','register'].every(k=>Number.isFinite(h[k]))||
  h.knocks.length>24||h.notes.length>64||h.events.length>512||h.visits.length>5||h.door<0||h.door>5||h.color<0||h.color>6||h.register<0||h.register>3||
- !h.knocks.every(t=>Number.isFinite(t)&&t>=0&&t<=45)||!h.notes.every(n=>n&&[0,1,2,3].includes(n.i)&&Number.isFinite(n.t))||!h.events.every(e=>e&&typeof e.k=='string'&&Number.isFinite(e.t))||!h.visits.every(i=>[0,1,2,3,4].includes(i)))return v;
+ !h.knocks.every((t,i)=>Number.isFinite(t)&&t>=0&&t<=45&&(!i||h.knocks[i-1]<=t))||!h.notes.every((n,i)=>n&&[0,1,2,3].includes(n.i)&&Number.isFinite(n.t)&&n.t>=0&&(!i||(n.t-h.notes[i-1].t>=0&&n.t-h.notes[i-1].t<=3.01)))||!h.events.every(e=>e&&typeof e.k=='string'&&Number.isFinite(e.t))||!h.visits.every(i=>[0,1,2,3,4].includes(i)))return v;
  return Object.assign(v,h)
 }
 let H=checked(read('house',null)),s={},time=0,dt=0,paused=false,viewX=0,viewY=0,keys=new Set(),running=false;
